@@ -130,13 +130,13 @@ RUN --mount=type=bind,from=jfrog-cli,source=/usr/local/bin/jf,target=/tmp/jf \
     && install -m 755 /tmp/jf /usr/local/bin/jf
 
 ARG TASK_VERSION=3.54.0
+ARG TASK_SHA256=680859dbb4d881a9c72d4d9a8f510825450849af8567deacd7302c01124416fb
 RUN TASK_URL="https://github.com/go-task/task/releases/download/v${TASK_VERSION}" \
     && curl -fsSLo /tmp/task.tar.gz "${TASK_URL}/task_linux_${TARGET_ARCH}.tar.gz" \
-    && curl -fsSLo /tmp/task_checksums.txt "${TASK_URL}/task_checksums.txt" \
-    && echo "$(awk -v f="task_linux_${TARGET_ARCH}.tar.gz" '$2 == f {print $1}' /tmp/task_checksums.txt)  /tmp/task.tar.gz" | sha256sum -c - \
+    && echo "${TASK_SHA256}  /tmp/task.tar.gz" | sha256sum -c - \
     && tar -xzf /tmp/task.tar.gz --no-same-owner -C /usr/local/bin task \
     && chmod 755 /usr/local/bin/task \
-    && rm -f /tmp/task.tar.gz /tmp/task_checksums.txt
+    && rm -f /tmp/task.tar.gz
 
 # semver-tool publishes no release checksums; pin the commit (tag 3.4.0) and the script's SHA-256.
 ARG SEMVER_TOOL_COMMIT=837ad91179c4126e3b7ff73c35091d5ef561d9a3
