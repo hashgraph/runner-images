@@ -5,6 +5,9 @@ ARG BASE_OS_VERSION=jammy
 # BuildKit only pulls the stage selected by BASE_OS_VERSION.
 FROM mcr.microsoft.com/dotnet/runtime-deps:8.0-jammy@sha256:01e4e9b15b57a2e8012a872dfe52ca333e0ee8a18e5a9bbd16830c86b0b232b0 AS base-jammy
 FROM mcr.microsoft.com/dotnet/runtime-deps:8.0-noble@sha256:7745316518f2abec3e133889558c2e8d4b616d3ca138db4c5b8c0914a0af3919 AS base-noble
+# Microsoft publishes Ubuntu 26.04 (resolute) runtime-deps only for .NET 10. The runner is a self-contained .NET 8
+# app, so it needs only the native libraries (glibc, ICU, OpenSSL, zlib, CA certificates), which are the same.
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0-resolute@sha256:2b1fed5a2d335585554b335d47631beb36b5348c798f2b96c68a7d9035322385 AS base-resolute
 FROM mcr.microsoft.com/dotnet/runtime-deps:8.0-bookworm-slim@sha256:54c5e25d41d6df433e520750bacfa4eed1f664140cd36b37c189dd6c6df33d79 AS base-bookworm-slim
 
 # jfrog CLI (jf) comes from JFrog's release image, pinned by digest, instead of releases.jfrog.io downloads. The

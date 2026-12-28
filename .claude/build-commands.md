@@ -18,7 +18,7 @@ CI and pre-commit drive these. Local commands mirror them:
 
 The build args mirror what `zxc-build-scaleset-images.yaml` passes. CI prefills `scaleset/runner/tools/` with the tool cache; a bare local build will have an empty/absent tool cache, which is fine for testing the Dockerfile itself.
 
-- Debian/Ubuntu variant (pick the `BASE_OS_VERSION`: `jammy` / `noble` / `bookworm-slim`):
+- Debian/Ubuntu variant (pick the `BASE_OS_VERSION`: `jammy` / `noble` / `resolute` / `bookworm-slim`):
 
   ```bash
   RUNNER_VERSION="$(grep '^RUNNER_VERSION=' scaleset/runner/VERSION | cut -d= -f2)"

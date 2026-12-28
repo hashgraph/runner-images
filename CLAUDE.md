@@ -34,9 +34,9 @@ Full command surface is in `.claude/build-commands.md`. This repo has no compile
 
 ## Two Dockerfiles, one build matrix
 
-The runner image is built for **four base operating systems** from two Dockerfiles:
+The runner image is built for **five base operating systems** from two Dockerfiles:
 
-- `scaleset/runner/Dockerfile` — Debian/Ubuntu family, `apt`-based. Covers `ubuntu-22.04` (jammy), `ubuntu-24.04` (noble), `debian-bookworm` (bookworm-slim), built on `mcr.microsoft.com/dotnet/runtime-deps`.
+- `scaleset/runner/Dockerfile` — Debian/Ubuntu family, `apt`-based. Covers `ubuntu-22.04` (jammy), `ubuntu-24.04` (noble), `ubuntu-26.04` (resolute), `debian-bookworm` (bookworm-slim), built on `mcr.microsoft.com/dotnet/runtime-deps`.
 - `scaleset/runner/Dockerfile.chainguard` — Chainguard Wolfi, `apk`-based, built on the internal Artifactory mirror (`artifacts.hashgraph.io/.../dotnet-runtime`). Covers `chainguard-wolfi` (`dev` tag).
 
 `zxc-build-scaleset-images.yaml` selects the Dockerfile and maps `base-os-image → BASE_OS_VERSION` via `case(...)`. **Any change to one Dockerfile almost always needs the mirrored change in the other** — they install the same toolchain through different package managers (`apt` vs `apk`) and use different UID/GID for the `docker` group (123 vs 321). Keep the `## Begin/End ... Customizations ##` fenced sections aligned between the two files.
@@ -46,7 +46,7 @@ The runner image is built for **four base operating systems** from two Dockerfil
 - `scaleset/runner/VERSION` holds `CONTAINER_VERSION`, `RUNNER_VERSION`, `RUNNER_CONTAINER_HOOKS_VERSION`. It is **machine-updated** by the release flow (`update-version` job commits `chore(release): scaleset-v<x> [skip ci]`). Don't bump it by hand unless you intend to mimic a release.
 - Versions are derived from upstream: `zxc-retrieve-upstream-versions.yaml` queries the latest `actions/runner` and `actions/runner-container-hooks` GitHub releases via `gh` + `semver`.
 - `zxcron-automatic-releases.yaml` runs daily at 15:00 UTC: if upstream has a runner release with no matching `scaleset-v<version>` tag here, it dispatches `flow-release-scaleset-images.yaml` (non-dry-run) on `main`.
-- A release builds all four images, pushes them to GHCR, updates `VERSION`, and creates a GitHub release `scaleset-v<version>` whose notes are imported from the upstream `actions/runner` release. Releases are blocked if the tag already exists (safety-checks job).
+- A release builds all five images, pushes them to GHCR, updates `VERSION`, and creates a GitHub release `scaleset-v<version>` whose notes are imported from the upstream `actions/runner` release. Releases are blocked if the tag already exists (safety-checks job).
 
 ## When making changes
 
@@ -62,10 +62,10 @@ Every commit MUST be both **GPG-signed** and carry a **DCO `Signed-off-by:` trai
 
 ## CI/CD
 
-- **PR checks** (`flow-pull-request-checks.yaml`): builds all four images dry-run (`push: false`, single-arch `linux/amd64`) to prove the Dockerfiles still build against current upstream versions. Skipped on forks.
+- **PR checks** (`flow-pull-request-checks.yaml`): builds all five images dry-run (`push: false`, single-arch `linux/amd64`) to prove the Dockerfiles still build against current upstream versions. Skipped on forks.
 - **PR formatting** (`flow-pull-request-formatting.yaml`): enforces Conventional Commits PR titles.
 - **Dependency review** (`flow-dependency-review.yml`) and **OpenSSF Scorecard** (`flow-ossf-scorecard.yml`): supply-chain / security posture checks.
-- **Release** (`flow-release-scaleset-images.yaml`): `workflow_dispatch`, builds + pushes all four images to GHCR, updates `VERSION`, and cuts the `scaleset-v<x>` GitHub release. `dry-run-enabled` defaults true and is forced true off `main`.
+- **Release** (`flow-release-scaleset-images.yaml`): `workflow_dispatch`, builds + pushes all five images to GHCR, updates `VERSION`, and cuts the `scaleset-v<x>` GitHub release. `dry-run-enabled` defaults true and is forced true off `main`.
 - **Automatic releases** (`zxcron-automatic-releases.yaml`): daily upstream-version watcher that triggers the release flow.
 - **Forked PRs** (`zxf-forked-pull-request-closer.yaml`): contributions from forks are auto-closed — this repo accepts changes only from trusted maintainers.
 - **Reusable callees**: `zxc-build-scaleset-images.yaml` (the actual buildx build), `zxc-retrieve-upstream-versions.yaml` (upstream version resolution).
