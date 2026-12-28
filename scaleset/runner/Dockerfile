@@ -200,8 +200,10 @@ RUN export RUNNER_ARCH=${TARGET_ARCH} \
 # uv installs a standalone CPython (/opt/uv/python) and a virtualenv (/opt/ansible) holding ansible-core, the
 # community collection bundle, ansible-lint, yamllint, molecule, and controller-side libraries from the
 # hash-locked ansible-requirements.txt (binary wheels only). Entry points are linked into /usr/local/bin, the venv
-# bin is appended to PATH (ansible-lint expects it there), and uv itself is removed afterwards.
+# bin is appended to PATH (ansible-lint expects it there), and uv itself is removed afterwards. UV_SHA256 is the
+# amd64 asset checksum; uv in turn verifies the CPython download against the checksum built into that release.
 ARG UV_VERSION=0.13.8
+ARG UV_SHA256=5acfd9177cfecf0bf87578f059728215ccc884388988f55f7a65041b57387d91
 ARG ANSIBLE_PYTHON_VERSION=3.13.18
 RUN --mount=type=bind,source=ansible-requirements.txt,target=/tmp/ansible-requirements.txt \
     export UV_ARCH=${TARGET_ARCH} \
@@ -210,15 +212,14 @@ RUN --mount=type=bind,source=ansible-requirements.txt,target=/tmp/ansible-requir
     && UV_ASSET="uv-${UV_ARCH}-unknown-linux-gnu.tar.gz" \
     && UV_URL="https://github.com/astral-sh/uv/releases/download/${UV_VERSION}/${UV_ASSET}" \
     && curl -fsSLo "/tmp/${UV_ASSET}" "${UV_URL}" \
-    && curl -fsSLo "/tmp/${UV_ASSET}.sha256" "${UV_URL}.sha256" \
-    && (cd /tmp && sha256sum -c "${UV_ASSET}.sha256") \
+    && echo "${UV_SHA256}  /tmp/${UV_ASSET}" | sha256sum -c - \
     && tar -xzf "/tmp/${UV_ASSET}" --no-same-owner --strip-components=1 -C /tmp "uv-${UV_ARCH}-unknown-linux-gnu/uv" \
     && export UV_PYTHON_INSTALL_DIR=/opt/uv/python UV_PYTHON_PREFERENCE=only-managed UV_NO_CACHE=1 \
     && /tmp/uv venv --python "${ANSIBLE_PYTHON_VERSION}" /opt/ansible \
     && /tmp/uv pip install --python /opt/ansible/bin/python --require-hashes --only-binary :all: \
         -r /tmp/ansible-requirements.txt \
     && ln -s /opt/ansible/bin/ansible* /opt/ansible/bin/yamllint /opt/ansible/bin/molecule /usr/local/bin/ \
-    && rm -f /tmp/uv "/tmp/${UV_ASSET}" "/tmp/${UV_ASSET}.sha256"
+    && rm -f /tmp/uv "/tmp/${UV_ASSET}"
 ENV PATH="${PATH}:/opt/ansible/bin"
 
 #########################################
