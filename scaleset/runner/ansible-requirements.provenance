@@ -1,0 +1,57 @@
+# Expected PyPI publisher for every package locked in ansible-requirements.txt, checked on each pull request by
+# .github/scripts/pypi-provenance-check.py (see the regeneration steps in ansible-requirements.in).
+#
+#   <package> <Kind>:<repository>   the installable wheels must carry a PEP 740 attestation from this trusted publisher
+#   <package> -                     the release has no attestation; the lock's SHA-256 hashes are the only pin
+#
+# A package that loses its attestation or changes publisher fails the check: treat that as a possible account or
+# token compromise and confirm the change upstream (release notes, repository history) before updating this file.
+ansible GitHub:ansible-community/ansible-build-data
+ansible-compat GitHub:ansible/ansible-compat
+ansible-core -  # wheel contents match tag v2.22.1 (80598205) in ansible/ansible, checked 2026-12-28
+ansible-lint GitHub:ansible/ansible-lint
+attrs GitHub:python-attrs/attrs
+black GitHub:psf/black
+bracex GitHub:facelessuser/bracex
+certifi GitHub:certifi/python-certifi
+cffi -
+charset-normalizer GitHub:jawah/charset_normalizer
+click GitHub:pallets/click
+cryptography GitHub:pyca/cryptography
+distro -
+dnspython GitHub:rthalley/dnspython
+docker -
+enrich -
+filelock GitHub:tox-dev/filelock
+idna GitHub:kjd/idna
+jinja2 GitHub:pallets/jinja
+jmespath -
+jsonschema GitHub:python-jsonschema/jsonschema
+jsonschema-specifications GitHub:python-jsonschema/jsonschema-specifications
+markdown-it-py GitHub:executablebooks/markdown-it-py
+markupsafe GitHub:pallets/markupsafe
+mdurl -
+molecule GitHub:ansible/molecule
+molecule-plugins GitHub:ansible-community/molecule-plugins
+mypy-extensions -
+netaddr -
+packaging GitHub:pypa/packaging
+pathspec GitHub:cpburnz/python-pathspec
+platformdirs GitHub:tox-dev/platformdirs
+pluggy GitHub:pytest-dev/pluggy
+pycparser -
+pygments -
+pytokens -
+pywin32 -  # Windows only; never installed in the images
+pyyaml -
+referencing GitHub:python-jsonschema/referencing
+requests GitHub:psf/requests
+resolvelib GitHub:sarugaku/resolvelib
+rich -
+rpds-py GitHub:crate-py/rpds
+ruamel-yaml -
+selinux -
+subprocess-tee -
+urllib3 GitHub:urllib3/urllib3
+wcmatch GitHub:facelessuser/wcmatch
+yamllint GitHub:adrienverge/yamllint

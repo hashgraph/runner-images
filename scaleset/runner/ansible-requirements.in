@@ -1,8 +1,16 @@
 # Top-level Python tooling for the runner images' Ansible environment (CPython 3.13, see ANSIBLE_PYTHON_VERSION
-# in the Dockerfiles). After editing, regenerate the hash-locked ansible-requirements.txt with:
+# in the Dockerfiles). After editing, regenerate the hash-locked ansible-requirements.txt from this directory with:
 #
 #   uv pip compile --universal --python-version 3.13 --generate-hashes --no-header \
+#     --exclude-newer "$(python3 -c 'import datetime as d; print(d.date.today() - d.timedelta(days=7))')" \
 #     --output-file ansible-requirements.txt ansible-requirements.in
+#
+# --exclude-newer skips anything published in the last seven days, so a compromised release has time to be found
+# and yanked before it can be locked. Add --upgrade to move unpinned dependencies to the newest release before that
+# cutoff. Then check that every locked package still comes from its recorded publisher (see
+# ansible-requirements.provenance), and review any change to that file as carefully as a code change:
+#
+#   python3 -I ../../.github/scripts/pypi-provenance-check.py ansible-requirements.txt ansible-requirements.provenance
 #
 ansible-core==2.22.1
 # Community package: the default collection set built for ansible-core 2.22. The package embeds
