@@ -83,12 +83,13 @@ ENV ImageOS=${BASE_OS_VERSION}
 SHELL ["/bin/bash", "-c"]
 
 # 'gpg-agent' and 'software-properties-common' are needed for the 'add-apt-repository' command that follows.
+# 'adduser' is used to create the runner user below. Ubuntu 26.04 no longer pulls it in as a dependency.
 # The git-core/ppa is configured based on guidance here: https://git-scm.com/download/linux
 # Every apt source, including the PPA, is pinned to the same point-in-time snapshot (see apt-reproducible.sh).
 RUN --mount=type=bind,source=apt-reproducible.sh,target=/tmp/apt-reproducible.sh \
     bash /tmp/apt-reproducible.sh pin \
     && apt-get update -y --error-on=any \
-    && apt-get install -y --no-install-recommends sudo lsb-release gpg-agent software-properties-common \
+    && apt-get install -y --no-install-recommends adduser sudo lsb-release gpg-agent software-properties-common \
     && if [[ "$(lsb_release -is)" == "Ubuntu" ]]; then \
          add-apt-repository -y --no-update ppa:git-core/ppa \
          && bash /tmp/apt-reproducible.sh pin; \
