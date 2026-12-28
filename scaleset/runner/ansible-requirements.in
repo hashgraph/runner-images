@@ -4,12 +4,14 @@
 #   uv pip compile --universal --python-version 3.13 --generate-hashes --no-header \
 #     --output-file ansible-requirements.txt ansible-requirements.in
 #
-ansible-core==2.22.0
-# Community package: the default collection set built for ansible-core 2.22. Pre-release; move to 15.0.0 at GA.
-ansible==15.0.0rc1
-ansible-lint==26.11.0
+ansible-core==2.22.1
+# Community package: the default collection set built for ansible-core 2.22. The package embeds
+# collections taken from Ansible Galaxy, which was compromised from 2026-12-07 (reported 2026-12-26). 15.1.0 was
+# published on 2026-12-01; check the contents of any later release against the collections' GitHub tags before moving to it.
+ansible==15.1.0
+ansible-lint==26.11.1
 yamllint==1.38.0
-molecule==26.11.0
+molecule==26.12.0
 molecule-plugins[docker]==26.11.0
 
 # Controller-side libraries required by common collection modules, filters, and lookups, so workflows can use
