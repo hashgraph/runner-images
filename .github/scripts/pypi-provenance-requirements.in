@@ -1,0 +1,9 @@
+# Python dependencies of pypi-provenance-check.py, which verifies the Sigstore bundles in PyPI's PEP 740
+# attestations. After editing, regenerate the hash-locked pypi-provenance-requirements.txt from this directory with
+# the same seven-day cooldown used for scaleset/runner/ansible-requirements.txt:
+#
+#   uv pip compile --universal --python-version 3.12 --generate-hashes --no-header \
+#     --exclude-newer "$(python3 -c 'import datetime as d; print(d.date.today() - d.timedelta(days=7))')" \
+#     --output-file pypi-provenance-requirements.txt pypi-provenance-requirements.in
+#
+pypi-attestations==0.0.32

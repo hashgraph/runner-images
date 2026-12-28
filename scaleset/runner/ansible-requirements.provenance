@@ -1,57 +1,65 @@
 # Expected PyPI publisher for every package locked in ansible-requirements.txt, checked on each pull request by
 # .github/scripts/pypi-provenance-check.py (see the regeneration steps in ansible-requirements.in).
 #
-#   <package> <Kind>:<repository>   the installable wheels must carry a PEP 740 attestation from this trusted publisher
-#   <package> -                     the release has no attestation; the lock's SHA-256 hashes are the only pin
+#   <package> GitHub:<owner/repo> <workflow> <environment|-> <ref>
+#       The installable wheels' PEP 740 attestations must verify against this GitHub Trusted Publisher. <ref> is the
+#       ref the release was built from: refs/tags/<pattern> ({version} is the locked version), whose tag must point at
+#       the attested commit, or refs/heads/<branch>, whose history must contain it.
+#   <package> -
+#       The release has no attestation; the lock's SHA-256 hashes are the only pin.
 #
-# A package that loses its attestation or changes publisher fails the check: treat that as a possible account or
-# token compromise and confirm the change upstream (release notes, repository history) before updating this file.
-ansible GitHub:ansible-community/ansible-build-data
-ansible-compat GitHub:ansible/ansible-compat
+# A package that loses its attestation, changes publisher, or is built from another ref fails the check: treat that
+# as a possible account or token compromise and confirm the change upstream (release notes, repository history)
+# before updating this file.
+# Released by a manual workflow run on main, which commits the build data and then tags it (tag = commit + 1).
+ansible GitHub:ansible-community/ansible-build-data ansible-release.yml pypi refs/heads/main
+ansible-compat GitHub:ansible/ansible-compat release.yml release refs/tags/v{version}
 ansible-core -  # wheel contents match tag v2.22.1 (80598205) in ansible/ansible, checked 2026-12-28
-ansible-lint GitHub:ansible/ansible-lint
-attrs GitHub:python-attrs/attrs
-black GitHub:psf/black
-bracex GitHub:facelessuser/bracex
-certifi GitHub:certifi/python-certifi
+ansible-lint GitHub:ansible/ansible-lint release.yml release refs/tags/v{version}
+attrs GitHub:python-attrs/attrs pypi-package.yml release-pypi refs/tags/{version}
+black GitHub:psf/black pypi_upload.yml release refs/tags/{version}
+bracex GitHub:facelessuser/bracex deploy.yml pypi refs/tags/{version}
+certifi GitHub:certifi/python-certifi release.yml release refs/tags/{version}
 cffi -
-charset-normalizer GitHub:jawah/charset_normalizer
-click GitHub:pallets/click
-cryptography GitHub:pyca/cryptography
+charset-normalizer GitHub:jawah/charset_normalizer cd.yml pypi refs/tags/{version}
+click GitHub:pallets/click publish.yaml publish refs/tags/{version}
+# Published by a workflow_run on main; the wheels are built from the release tag by a separate workflow.
+cryptography GitHub:pyca/cryptography pypi-publish.yml - refs/heads/main
 distro -
-dnspython GitHub:rthalley/dnspython
+dnspython GitHub:rthalley/dnspython publish.yml pypi refs/tags/v{version}
 docker -
 enrich -
-filelock GitHub:tox-dev/filelock
-idna GitHub:kjd/idna
-jinja2 GitHub:pallets/jinja
+filelock GitHub:tox-dev/filelock release.yaml release refs/tags/{version}
+idna GitHub:kjd/idna deploy.yml pypi refs/tags/v{version}
+jinja2 GitHub:pallets/jinja publish.yaml publish refs/tags/{version}
 jmespath -
-jsonschema GitHub:python-jsonschema/jsonschema
-jsonschema-specifications GitHub:python-jsonschema/jsonschema-specifications
-markdown-it-py GitHub:executablebooks/markdown-it-py
-markupsafe GitHub:pallets/markupsafe
+jsonschema GitHub:python-jsonschema/jsonschema ci.yml pypi refs/tags/v{version}
+jsonschema-specifications GitHub:python-jsonschema/jsonschema-specifications ci.yml pypi refs/tags/v{version}
+markdown-it-py GitHub:executablebooks/markdown-it-py tests.yml pypi refs/tags/v{version}
+markupsafe GitHub:pallets/markupsafe publish.yaml publish refs/tags/{version}
 mdurl -
-molecule GitHub:ansible/molecule
-molecule-plugins GitHub:ansible-community/molecule-plugins
+molecule GitHub:ansible/molecule release.yml release refs/tags/v{version}
+molecule-plugins GitHub:ansible-community/molecule-plugins release.yml release refs/tags/v{version}
 mypy-extensions -
 netaddr -
-packaging GitHub:pypa/packaging
-pathspec GitHub:cpburnz/python-pathspec
-platformdirs GitHub:tox-dev/platformdirs
-pluggy GitHub:pytest-dev/pluggy
+# Released by a manual workflow run on main after the post-release version bump (commit = tag + 1).
+packaging GitHub:pypa/packaging publish.yml pypi refs/heads/main
+pathspec GitHub:cpburnz/python-pathspec publish-to-pypi.yml pypi refs/tags/v{version}
+platformdirs GitHub:tox-dev/platformdirs release.yaml release refs/tags/{version}
+pluggy GitHub:pytest-dev/pluggy deploy.yml - refs/tags/{version}
 pycparser -
 pygments -
 pytokens -
 pywin32 -  # Windows only; never installed in the images
 pyyaml -
-referencing GitHub:python-jsonschema/referencing
-requests GitHub:psf/requests
-resolvelib GitHub:sarugaku/resolvelib
+referencing GitHub:python-jsonschema/referencing ci.yml pypi refs/tags/v{version}
+requests GitHub:psf/requests publish.yml publish refs/tags/v{version}
+resolvelib GitHub:sarugaku/resolvelib release.yml release refs/tags/{version}
 rich -
-rpds-py GitHub:crate-py/rpds
+rpds-py GitHub:crate-py/rpds CI.yml pypi refs/tags/v{version}
 ruamel-yaml -
 selinux -
 subprocess-tee -
-urllib3 GitHub:urllib3/urllib3
-wcmatch GitHub:facelessuser/wcmatch
-yamllint GitHub:adrienverge/yamllint
+urllib3 GitHub:urllib3/urllib3 publish.yml publish refs/tags/{version}
+wcmatch GitHub:facelessuser/wcmatch deploy.yml pypi refs/tags/{version}
+yamllint GitHub:adrienverge/yamllint publish.yaml pypi refs/tags/v{version}

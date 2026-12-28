@@ -7,10 +7,14 @@
 #
 # --exclude-newer skips anything published in the last seven days, so a compromised release has time to be found
 # and yanked before it can be locked. Add --upgrade to move unpinned dependencies to the newest release before that
-# cutoff. Then check that every locked package still comes from its recorded publisher (see
-# ansible-requirements.provenance), and review any change to that file as carefully as a code change:
+# cutoff. Then verify that every locked package was still published by its recorded publisher, workflow, and ref
+# (see ansible-requirements.provenance), and review any change to that file as carefully as a code change:
 #
-#   python3 -I ../../.github/scripts/pypi-provenance-check.py ansible-requirements.txt ansible-requirements.provenance
+#   python3 -m venv /tmp/pypi-provenance
+#   /tmp/pypi-provenance/bin/pip install --require-hashes --only-binary :all: --no-deps \
+#     -r ../../.github/scripts/pypi-provenance-requirements.txt
+#   GITHUB_TOKEN="$(gh auth token)" /tmp/pypi-provenance/bin/python -I \
+#     ../../.github/scripts/pypi-provenance-check.py ansible-requirements.txt ansible-requirements.provenance
 #
 ansible-core==2.22.1
 # Community package: the default collection set built for ansible-core 2.22. The package embeds

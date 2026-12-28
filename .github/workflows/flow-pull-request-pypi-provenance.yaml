@@ -15,8 +15,8 @@
 ##
 
 name: "PR PyPI Provenance"
-# Runs on every pull request (no path filter) so the check can be made required. It only reads PyPI's public JSON
-# and integrity APIs and finishes in about a minute.
+# Runs on every pull request (no path filter) so the check can be made required. It reads PyPI's public JSON and
+# integrity APIs, Sigstore's trust root, and public repository tags and history from the GitHub API.
 on:
   pull_request:
     types:
@@ -50,8 +50,18 @@ jobs:
         with:
           persist-credentials: false
 
+      # The runner's system Python and its bundled pip (Ubuntu packages) install the hash-locked verifier, so no
+      # unpinned tooling is downloaded.
+      - name: Install Verifier
+        run: |
+          python3 -m venv "${RUNNER_TEMP}/pypi-provenance"
+          "${RUNNER_TEMP}/pypi-provenance/bin/pip" install --disable-pip-version-check --require-hashes \
+            --only-binary :all: --no-deps -r .github/scripts/pypi-provenance-requirements.txt
+
       - name: Check PyPI Provenance
         working-directory: scaleset/runner
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python3 -I ../../.github/scripts/pypi-provenance-check.py \
+          "${RUNNER_TEMP}/pypi-provenance/bin/python" -I ../../.github/scripts/pypi-provenance-check.py \
             ansible-requirements.txt ansible-requirements.provenance
