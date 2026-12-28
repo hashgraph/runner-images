@@ -154,10 +154,23 @@ jobs:
           go-version: "1.27.4"
 
       - name: Setup Python 3.12.13
+        id: python-3-12
         uses: actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405 # v6.2.0
         with:
           python-version: "3.12.13"
-          pip-version: "26.1.2"
+
+      # setup-python's pip-version input runs "pip install --upgrade pip==<version>" with no hash check. Upgrade from
+      # the pinned wheel instead. PIP_SHA256 is the pip-<version>-py3-none-any.whl checksum on PyPI.
+      - name: Upgrade Python 3.12.13 pip
+        env:
+          PYTHON: ${{ steps.python-3-12.outputs.python-path }}
+          PIP_VERSION: "26.1.2"
+          PIP_SHA256: "382ff9f685ee3bc25864f820aa50505825f10f5458ffff07e30a6d96e5715cab"
+        run: |
+          printf 'pip==%s --hash=sha256:%s\n' "${PIP_VERSION}" "${PIP_SHA256}" >"${RUNNER_TEMP}/pip-requirements.txt"
+          "${PYTHON}" -m pip install --upgrade --require-hashes --only-binary :all: --no-deps \
+            --disable-pip-version-check --no-warn-script-location -r "${RUNNER_TEMP}/pip-requirements.txt"
+          "${PYTHON}" -m pip --version
 
       # helm/kind-action caches kind and kubectl under one directory keyed only by the kind version
       # (kind/<version>/amd64/{kind,kubectl}/bin) and installs each binary only when it is missing. Preload the kind
