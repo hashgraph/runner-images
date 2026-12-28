@@ -7,6 +7,11 @@ FROM mcr.microsoft.com/dotnet/runtime-deps:8.0-jammy@sha256:01e4e9b15b57a2e8012a
 FROM mcr.microsoft.com/dotnet/runtime-deps:8.0-noble@sha256:7745316518f2abec3e133889558c2e8d4b616d3ca138db4c5b8c0914a0af3919 AS base-noble
 FROM mcr.microsoft.com/dotnet/runtime-deps:8.0-bookworm-slim@sha256:54c5e25d41d6df433e520750bacfa4eed1f664140cd36b37c189dd6c6df33d79 AS base-bookworm-slim
 
+# jfrog CLI (jf) comes from JFrog's release image, pinned by digest, instead of releases.jfrog.io downloads. The
+# binary is checked against JFROG_CLI_SHA256 where it is installed. Keep the tag, digest, and checksum in step with
+# the "Install Verified JFrog CLI" step in zxc-build-scaleset-images.yaml.
+FROM releases-docker.jfrog.io/jfrog/jfrog-cli-v2-jf:2.133.0@sha256:f684c6a54a09ff39b5d9b178eb124696d5cb90bec214a25b9a50b62a112486ab AS jfrog-cli
+
 FROM base-${BASE_OS_VERSION} AS build
 
 # Reproducible builds: SOURCE_DATE_EPOCH (the commit time, set by CI) pins the apt snapshot and file timestamps.
@@ -140,13 +145,10 @@ RUN --mount=type=bind,source=apt-reproducible.sh,target=/tmp/apt-reproducible.sh
     && bash /tmp/apt-reproducible.sh unpin
 
 ARG TARGET_ARCH=amd64
-ARG JFROG_CLI_VERSION=2.133.0
-RUN JF_URL="https://releases.jfrog.io/artifactory/jfrog-cli/v2-jf/${JFROG_CLI_VERSION}/jfrog-cli-linux-${TARGET_ARCH}/jf" \
-    && curl -fsSLo /tmp/jf "${JF_URL}" \
-    && curl -fsSLo /tmp/jf.sha256 "${JF_URL}.sha256" \
-    && echo "$(awk 'NR==1 {print $1}' /tmp/jf.sha256)  /tmp/jf" | sha256sum -c - \
-    && install -m 755 /tmp/jf /usr/local/bin/jf \
-    && rm -f /tmp/jf /tmp/jf.sha256
+ARG JFROG_CLI_SHA256=dad19cca05f6dbf7b6e5d0a9ddefc3939d4b7ef13005489168ab12590253f4d7
+RUN --mount=type=bind,from=jfrog-cli,source=/usr/local/bin/jf,target=/tmp/jf \
+    echo "${JFROG_CLI_SHA256}  /tmp/jf" | sha256sum -c - \
+    && install -m 755 /tmp/jf /usr/local/bin/jf
 
 ARG TASK_VERSION=3.54.0
 RUN TASK_URL="https://github.com/go-task/task/releases/download/v${TASK_VERSION}" \

@@ -278,13 +278,37 @@ jobs:
       - name: Show Docker Info
         run: docker info
 
+      # setup-jfrog-cli downloads the CLI from releases.jfrog.io without checking it, then runs it with the
+      # OIDC-issued Artifactory token. It uses the tool cache entry for the requested version when one exists, so
+      # install the CLI there first: copied from the digest-pinned release image and checked against its checksum.
+      # Keep the image and checksum in step with the jfrog-cli stage and JFROG_CLI_SHA256 in the Dockerfiles.
+      - name: Install Verified JFrog CLI
+        if: ${{ inputs.base-os-image == 'chainguard-wolfi' }}
+        env:
+          JFROG_CLI_VERSION: "2.133.0"
+          JFROG_CLI_IMAGE: "releases-docker.jfrog.io/jfrog/jfrog-cli-v2-jf:2.133.0@sha256:f684c6a54a09ff39b5d9b178eb124696d5cb90bec214a25b9a50b62a112486ab"
+          JFROG_CLI_SHA256: "dad19cca05f6dbf7b6e5d0a9ddefc3939d4b7ef13005489168ab12590253f4d7"
+        run: |
+          container="$(docker create --platform linux/amd64 "${JFROG_CLI_IMAGE}")"
+          docker cp "${container}:/usr/local/bin/jf" "${RUNNER_TEMP}/jf"
+          docker rm "${container}" >/dev/null
+          echo "${JFROG_CLI_SHA256}  ${RUNNER_TEMP}/jf" | sha256sum -c -
+          for name in jf jfrog; do
+            dir="${RUNNER_TOOL_CACHE}/${name}/${JFROG_CLI_VERSION}/x64"
+            mkdir -p "${dir}"
+            install -m 555 "${RUNNER_TEMP}/jf" "${dir}/${name}"
+            touch "${dir}.complete"
+          done
+          rm -f "${RUNNER_TEMP}/jf"
+
       - name: Setup JFrog CLI
         id: jfrog-cli
-        uses: step-security/setup-jfrog-cli@3054b554c0fb4915b3d58847fb7730c593dbb934 # v5.0.0
+        uses: step-security/setup-jfrog-cli@453e4a43a6e023dbc5733d425c652429c529bcd4 # v5.3.5
         if: ${{ inputs.base-os-image == 'chainguard-wolfi' }}
         env:
           JF_URL: https://${{ vars.JF_SERVER_NAME }}/
         with:
+          version: "2.133.0"
           oidc-provider-name: hashgraph
 
       - name: Show JFrog Config
