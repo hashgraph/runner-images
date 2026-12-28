@@ -159,17 +159,22 @@ jobs:
         with:
           python-version: "3.12.13"
 
-      # setup-python's pip-version input runs "pip install --upgrade pip==<version>" with no hash check. Upgrade from
-      # the pinned wheel instead. PIP_SHA256 is the pip-<version>-py3-none-any.whl checksum on PyPI.
-      - name: Upgrade Python 3.12.13 pip
+      # setup-python's pip-version input runs "pip install --upgrade pip==<version>" with no hash check, and the
+      # actions/python-versions installer it runs has already upgraded pip to the latest release, also unchecked.
+      # Download the pinned wheel, verify it, and install it with the pip inside that wheel, so the unverified pip
+      # never runs. PIP_SHA256 is the pip-<version>-py3-none-any.whl checksum on PyPI.
+      - name: Install Python 3.12.13 pip
         env:
           PYTHON: ${{ steps.python-3-12.outputs.python-path }}
           PIP_VERSION: "26.1.2"
           PIP_SHA256: "382ff9f685ee3bc25864f820aa50505825f10f5458ffff07e30a6d96e5715cab"
         run: |
-          printf 'pip==%s --hash=sha256:%s\n' "${PIP_VERSION}" "${PIP_SHA256}" >"${RUNNER_TEMP}/pip-requirements.txt"
-          "${PYTHON}" -m pip install --upgrade --require-hashes --only-binary :all: --no-deps \
-            --disable-pip-version-check --no-warn-script-location -r "${RUNNER_TEMP}/pip-requirements.txt"
+          wheel="${RUNNER_TEMP}/pip-${PIP_VERSION}-py3-none-any.whl"
+          curl -fsSLo "${wheel}" "https://files.pythonhosted.org/packages/py3/p/pip/pip-${PIP_VERSION}-py3-none-any.whl"
+          echo "${PIP_SHA256}  ${wheel}" | sha256sum -c -
+          "${PYTHON}" "${wheel}/pip" install --no-index --force-reinstall --no-deps \
+            --disable-pip-version-check --no-warn-script-location "${wheel}"
+          rm -f "${wheel}"
           "${PYTHON}" -m pip --version
 
       # helm/kind-action caches kind and kubectl under one directory keyed only by the kind version
