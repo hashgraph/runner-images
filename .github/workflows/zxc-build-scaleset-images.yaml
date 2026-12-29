@@ -30,6 +30,7 @@ on:
       ## Options include:
       ## - ubuntu-22.04
       ## - ubuntu-24.04
+      ## - ubuntu-26.04
       ## - debian-bookworm
       ## - chainguard-wolfi
       base-os-image:
@@ -382,7 +383,7 @@ jobs:
             RUNNER_SHA256=${{ inputs.runner-sha256 }}
             RUNNER_CONTAINER_HOOKS_VERSION=${{ inputs.runner-container-hooks-version }}
             RUNNER_CONTAINER_HOOKS_SHA256=${{ inputs.runner-container-hooks-sha256 }}
-            BASE_OS_VERSION=${{ case(inputs.base-os-image == 'debian-bookworm', 'bookworm-slim', inputs.base-os-image == 'ubuntu-22.04', 'jammy', inputs.base-os-image == 'ubuntu-24.04', 'noble', inputs.base-os-image == 'chainguard-wolfi', 'dev', 'unknown') }}
+            BASE_OS_VERSION=${{ case(inputs.base-os-image == 'debian-bookworm', 'bookworm-slim', inputs.base-os-image == 'ubuntu-22.04', 'jammy', inputs.base-os-image == 'ubuntu-24.04', 'noble', inputs.base-os-image == 'ubuntu-26.04', 'resolute', inputs.base-os-image == 'chainguard-wolfi', 'dev', 'unknown') }}
 
       - name: Summarize Image Contents
         if: ${{ steps.registry.outputs.oci-dir != '' }}

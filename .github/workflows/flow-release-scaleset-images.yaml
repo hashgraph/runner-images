@@ -95,6 +95,7 @@ jobs:
         base-os-image:
           - ubuntu-22.04
           - ubuntu-24.04
+          - ubuntu-26.04
           - debian-bookworm
           - chainguard-wolfi
     with:
